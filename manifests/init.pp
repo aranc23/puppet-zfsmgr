@@ -34,6 +34,8 @@
 #   Whether to prepend the #:schema directive to generated TOML files.
 # @param schema_url
 #   JSON Schema URL used in the #:schema directive.
+# @param validate_config
+#   Whether zfsmgr::config validates managed TOML files via validate_cmd before writing them.
 # @param configs
 #   Optional hash of additional zfsmgr::config resources to declare.
 # @param manage_cron
@@ -81,6 +83,7 @@ class zfsmgr (
   Boolean $manage_local_config             = true,
   Boolean $include_schema_comment          = true,
   String[1] $schema_url                    = 'https://raw.githubusercontent.com/aranc23/zfs_mgmt/master/schema/config.schema.json',
+  Boolean $validate_config                 = true,
   Hash[String[1], Hash] $configs           = {},
   Boolean $manage_cron                     = true,
   Stdlib::Absolutepath $binary_path        = '/usr/local/bin/zfsmgr',

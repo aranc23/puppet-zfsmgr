@@ -31,6 +31,7 @@ describe 'zfsmgr::config' do
             group: 'root',
             mode: '0644',
             replace: true,
+            validate_cmd: '/usr/local/bin/zfsmgr config validate --quiet %',
           ).that_requires('File[/etc/zfsmgr]')
         end
 
@@ -114,7 +115,91 @@ describe 'zfsmgr::config' do
         end
 
         it { is_expected.to compile.with_all_deps }
-        it { is_expected.to contain_file('/etc/zfsmgr/60-removed.toml').with(ensure: 'absent') }
+        it { is_expected.to contain_file('/etc/zfsmgr/60-removed.toml').with(ensure: 'absent').without_validate_cmd }
+      end
+
+      context 'with validate => false' do
+        let(:title) { '60-novalidate' }
+        let(:params) do
+          {
+            validate: false,
+            config: {
+              'mbuffer' => true,
+            },
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_file('/etc/zfsmgr/60-novalidate.toml').without_validate_cmd }
+      end
+
+      context 'with custom validate_cmd' do
+        let(:title) { '60-custom-validate' }
+        let(:params) do
+          {
+            validate_cmd: '/usr/bin/zfsmgr config validate --quiet --loglevel none %',
+            config: {
+              'mbuffer' => true,
+            },
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file('/etc/zfsmgr/60-custom-validate.toml').with(
+            validate_cmd: '/usr/bin/zfsmgr config validate --quiet --loglevel none %',
+          )
+        end
+      end
+
+      context 'when zfsmgr::binary_path is customized' do
+        let(:pre_condition) { "class { 'zfsmgr': binary_path => '/usr/bin/zfsmgr' }" }
+        let(:title) { '60-custom-bin' }
+        let(:params) do
+          {
+            config: {
+              'mbuffer' => true,
+            },
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file('/etc/zfsmgr/60-custom-bin.toml').with(
+            validate_cmd: '/usr/bin/zfsmgr config validate --quiet %',
+          )
+        end
+      end
+
+      context 'when zfsmgr::validate_config is false' do
+        let(:pre_condition) { "class { 'zfsmgr': validate_config => false }" }
+        let(:title) { '60-global-disabled' }
+        let(:params) do
+          {
+            config: {
+              'mbuffer' => true,
+            },
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_file('/etc/zfsmgr/60-global-disabled.toml').without_validate_cmd }
+
+        context 'with validate => true override' do
+          let(:params) do
+            super().merge(validate: true)
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          it do
+            is_expected.to contain_file('/etc/zfsmgr/60-global-disabled.toml').with(
+              validate_cmd: '/usr/local/bin/zfsmgr config validate --quiet %',
+            )
+          end
+        end
       end
 
       context 'when both config and content are provided' do

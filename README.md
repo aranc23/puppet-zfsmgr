@@ -142,6 +142,7 @@ class { 'zfsmgr':
   * `manage_local_config` (`Boolean`, default: `true`)
   * `include_schema_comment` (`Boolean`, default: `true`)
   * `schema_url` (`String[1]`, default: `'https://raw.githubusercontent.com/aranc23/zfs_mgmt/master/schema/config.schema.json'`)
+  * `validate_config` (`Boolean`, default: `true`)
   * `configs` (`Hash[String[1], Hash]`, default: `{}`)
   * `manage_cron` (`Boolean`, default: `true`)
   * `binary_path` (`Stdlib::Absolutepath`, default: `'/usr/local/bin/zfsmgr'`)
@@ -162,3 +163,5 @@ class { 'zfsmgr':
   * `group` (`Optional[String[1]]`, default: `undef`)
   * `mode` (`Optional[Stdlib::Filemode]`, default: `undef`)
   * `include_schema_comment` (`Optional[Boolean]`, default: `undef`)
+  * `validate` (`Optional[Boolean]`, default: `undef`, inherits `$zfsmgr::validate_config`)
+  * `validate_cmd` (`Optional[String[1]]`, default: `"${zfsmgr::binary_path} config validate --quiet %"` when enabled and `ensure != 'absent'`)

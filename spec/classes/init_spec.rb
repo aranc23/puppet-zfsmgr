@@ -52,6 +52,7 @@ describe 'zfsmgr' do
             mode: '0644',
             replace: true,
             content: "#:schema https://raw.githubusercontent.com/aranc23/zfs_mgmt/master/schema/config.schema.json\n# Managed by Puppet\n",
+            validate_cmd: '/usr/local/bin/zfsmgr config validate --quiet %',
           )
         end
 
@@ -65,6 +66,7 @@ describe 'zfsmgr' do
             mode: '0644',
             replace: false,
             content: "#:schema https://raw.githubusercontent.com/aranc23/zfs_mgmt/master/schema/config.schema.json\n# Local zfsmgr configuration (not managed by Puppet)\n",
+            validate_cmd: '/usr/local/bin/zfsmgr config validate --quiet %',
           )
         end
 
@@ -291,6 +293,34 @@ describe 'zfsmgr' do
         it { is_expected.not_to contain_cron('zfsmgr-snapshot-destroy') }
         it { is_expected.not_to contain_cron('zfsmgr-snapshot-create') }
         it { is_expected.not_to contain_cron('zfsmgr-send-all') }
+      end
+
+      context 'with validate_config => false' do
+        let(:params) do
+          {
+            validate_config: false,
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_file('/etc/zfsmgr/50-puppet.toml').without_validate_cmd }
+        it { is_expected.to contain_file('/etc/zfsmgr/99-local.toml').without_validate_cmd }
+      end
+
+      context 'with custom binary_path' do
+        let(:params) do
+          {
+            binary_path: '/usr/bin/zfsmgr',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file('/etc/zfsmgr/50-puppet.toml').with(
+            validate_cmd: '/usr/bin/zfsmgr config validate --quiet %',
+          )
+        end
       end
     end
   end

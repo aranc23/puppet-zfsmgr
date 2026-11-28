@@ -20,6 +20,13 @@
 # @param include_schema_comment
 #   Whether to prepend the #:schema directive when rendering config.
 #   Defaults to $zfsmgr::include_schema_comment.
+# @param validate
+#   Whether to validate the generated TOML file via Puppet's validate_cmd before
+#   writing it. Defaults to $zfsmgr::validate_config.
+# @param validate_cmd
+#   Custom validation command passed to the file resource when validation is
+#   enabled and ensure is not 'absent'. Defaults to
+#   "${zfsmgr::binary_path} config validate --quiet %".
 #
 # @example Adding a role/profile configuration snippet
 #   zfsmgr::config { '60-backups':
@@ -42,6 +49,8 @@ define zfsmgr::config (
   Optional[String[1]] $group                = undef,
   Optional[Stdlib::Filemode] $mode          = undef,
   Optional[Boolean] $include_schema_comment = undef,
+  Optional[Boolean] $validate               = undef,
+  Optional[String[1]] $validate_cmd         = undef,
 ) {
   include zfsmgr
 
@@ -56,6 +65,14 @@ define zfsmgr::config (
   $_include_schema = $include_schema_comment ? {
     undef   => $zfsmgr::include_schema_comment,
     default => $include_schema_comment,
+  }
+  $_validate = $validate ? {
+    undef   => $zfsmgr::validate_config,
+    default => $validate,
+  }
+  $_validate_cmd = ($ensure != 'absent' and $_validate) ? {
+    true    => pick($validate_cmd, "${zfsmgr::binary_path} config validate --quiet %"),
+    default => undef,
   }
 
   $filename = $name ? {
@@ -78,12 +95,13 @@ define zfsmgr::config (
   }
 
   file { "${_config_dir}/${filename}":
-    ensure  => $ensure,
-    owner   => $_owner,
-    group   => $_group,
-    mode    => $_mode,
-    replace => $replace,
-    content => $file_content,
-    require => File[$zfsmgr::config_dir],
+    ensure       => $ensure,
+    owner        => $_owner,
+    group        => $_group,
+    mode         => $_mode,
+    replace      => $replace,
+    content      => $file_content,
+    validate_cmd => $_validate_cmd,
+    require      => File[$zfsmgr::config_dir],
   }
 }
