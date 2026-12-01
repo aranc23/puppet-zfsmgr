@@ -16,6 +16,7 @@ Puppet module to install the `zfs_mgmt` RubyGem, manage `/etc/zfsmgr/*.toml` con
     * [Customizing cron schedules](#customizing-cron-schedules)
     * [Enabling the Checkmk local state check](#enabling-the-checkmk-local-state-check)
 1. [Reference](#reference)
+1. [Development](#development)
 
 ## Description
 
@@ -184,3 +185,32 @@ exec /usr/local/bin/zfsmgr state --check
   * `include_schema_comment` (`Optional[Boolean]`, default: `undef`)
   * `validate` (`Optional[Boolean]`, default: `undef`, inherits `$zfsmgr::validate_config`)
   * `validate_cmd` (`Optional[String[1]]`, default: `"${zfsmgr::binary_path} config validate --quiet %"` when enabled and `ensure != 'absent'`)
+
+## Development
+
+This module uses Vox Pupuli [`jig`](https://github.com/voxpupuli/jig) (configured via `jig.toml`) to run spec tests and validation checks through Bundler.
+
+### Running spec tests
+
+```bash
+# Run unit/spec tests serially (via rake spec)
+jig test unit
+
+# Run unit/spec tests in parallel (via rake parallel_spec)
+jig test unit --parallel
+
+# Pass additional arguments to rake after --
+jig test unit -- SPEC=spec/classes/init_spec.rb
+```
+
+### Running validation checks
+
+```bash
+# Run syntax, puppet-lint, and RuboCop checks
+jig validate
+
+# Run individual checks selectively
+jig validate --syntax   # or -s (rake validate)
+jig validate --lint     # or -l (rake lint)
+jig validate --rubocop  # or -r (rake rubocop)
+```
