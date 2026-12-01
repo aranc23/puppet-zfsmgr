@@ -14,6 +14,7 @@ Puppet module to install the `zfs_mgmt` RubyGem, manage `/etc/zfsmgr/*.toml` con
     * [Purging `/etc/zfsmgr` while keeping `99-local.toml`](#purging-etczfsmgr-while-keeping-99-localtoml)
     * [Adding role/profile config snippets with `zfsmgr::config`](#adding-roleprofile-config-snippets-with-zfsmgrconfig)
     * [Customizing cron schedules](#customizing-cron-schedules)
+    * [Enabling the Checkmk local state check](#enabling-the-checkmk-local-state-check)
 1. [Reference](#reference)
 
 ## Description
@@ -121,6 +122,21 @@ class { 'zfsmgr':
 }
 ```
 
+### Enabling the Checkmk local state check
+
+```puppet
+class { 'zfsmgr':
+  manage_check_mk_state_check => true,
+}
+```
+
+When enabled, Puppet creates `/usr/lib/check_mk_agent/local/zfsmgr_state_check` (mode `0755`) containing:
+
+```bash
+#! /bin/bash
+exec /usr/local/bin/zfsmgr state --check
+```
+
 ## Reference
 
 ### Classes
@@ -150,6 +166,9 @@ class { 'zfsmgr':
   * `snapshot_destroy_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `snapshot_create_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `send_all_cron` (`Zfsmgr::CronJob`, default: `{}`)
+  * `manage_check_mk_state_check` (`Boolean`, default: `false`)
+  * `check_mk_state_check_path` (`Stdlib::Absolutepath`, default: `'/usr/lib/check_mk_agent/local/zfsmgr_state_check'`)
+  * `check_mk_state_check_mode` (`Stdlib::Filemode`, default: `'0755'`)
 
 ### Defined Types
 

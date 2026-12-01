@@ -50,6 +50,12 @@
 #   Overrides for the zfsmgr-snapshot-create cron job.
 # @param send_all_cron
 #   Overrides for the zfsmgr-send-all cron job.
+# @param manage_check_mk_state_check
+#   Whether to create the Checkmk local check script for zfsmgr state monitoring.
+# @param check_mk_state_check_path
+#   Path to the Checkmk local check script.
+# @param check_mk_state_check_mode
+#   File permissions mode for the Checkmk local check script.
 #
 # @example Basic usage
 #   include zfsmgr
@@ -67,30 +73,33 @@
 #     },
 #   }
 class zfsmgr (
-  Boolean $manage_package                  = true,
-  String[1] $package_name                  = 'zfs_mgmt',
-  String[1] $package_ensure                = 'installed',
-  String[1] $package_provider              = 'gem',
-  Stdlib::Absolutepath $config_dir         = '/etc/zfsmgr',
-  Boolean $purge_config_dir                = false,
-  Stdlib::Absolutepath $state_dir          = '/var/lib/zfs_mgmt',
-  String[1] $owner                         = 'root',
-  String[1] $group                         = 'root',
-  Stdlib::Filemode $config_dir_mode        = '0755',
-  Stdlib::Filemode $config_file_mode       = '0644',
-  Stdlib::Filemode $state_dir_mode         = '0755',
-  Hash $config                             = {},
-  Boolean $manage_local_config             = true,
-  Boolean $include_schema_comment          = true,
-  String[1] $schema_url                    = 'https://raw.githubusercontent.com/aranc23/zfs_mgmt/master/schema/config.schema.json',
-  Boolean $validate_config                 = true,
-  Hash[String[1], Hash] $configs           = {},
-  Boolean $manage_cron                     = true,
-  Stdlib::Absolutepath $binary_path        = '/usr/local/bin/zfsmgr',
-  Variant[Undef, String] $cron_path        = "/sbin:\$PATH",
-  Zfsmgr::CronJob $snapshot_destroy_cron   = {},
-  Zfsmgr::CronJob $snapshot_create_cron    = {},
-  Zfsmgr::CronJob $send_all_cron           = {},
+  Boolean $manage_package                         = true,
+  String[1] $package_name                         = 'zfs_mgmt',
+  String[1] $package_ensure                       = 'installed',
+  String[1] $package_provider                     = 'gem',
+  Stdlib::Absolutepath $config_dir                = '/etc/zfsmgr',
+  Boolean $purge_config_dir                       = false,
+  Stdlib::Absolutepath $state_dir                 = '/var/lib/zfs_mgmt',
+  String[1] $owner                                = 'root',
+  String[1] $group                                = 'root',
+  Stdlib::Filemode $config_dir_mode               = '0755',
+  Stdlib::Filemode $config_file_mode              = '0644',
+  Stdlib::Filemode $state_dir_mode                = '0755',
+  Hash $config                                    = {},
+  Boolean $manage_local_config                    = true,
+  Boolean $include_schema_comment                 = true,
+  String[1] $schema_url                           = 'https://raw.githubusercontent.com/aranc23/zfs_mgmt/master/schema/config.schema.json',
+  Boolean $validate_config                        = true,
+  Hash[String[1], Hash] $configs                  = {},
+  Boolean $manage_cron                            = true,
+  Stdlib::Absolutepath $binary_path               = '/usr/local/bin/zfsmgr',
+  Variant[Undef, String] $cron_path               = "/sbin:\$PATH",
+  Zfsmgr::CronJob $snapshot_destroy_cron          = {},
+  Zfsmgr::CronJob $snapshot_create_cron           = {},
+  Zfsmgr::CronJob $send_all_cron                  = {},
+  Boolean $manage_check_mk_state_check            = false,
+  Stdlib::Absolutepath $check_mk_state_check_path = '/usr/lib/check_mk_agent/local/zfsmgr_state_check',
+  Stdlib::Filemode $check_mk_state_check_mode     = '0755',
 ) {
   contain zfsmgr::install
   contain zfsmgr::configure

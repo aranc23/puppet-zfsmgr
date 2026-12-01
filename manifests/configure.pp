@@ -42,4 +42,14 @@ class zfsmgr::configure {
       * => $config_params,
     }
   }
+
+  if $zfsmgr::manage_check_mk_state_check {
+    file { $zfsmgr::check_mk_state_check_path:
+      ensure  => file,
+      owner   => $zfsmgr::owner,
+      group   => $zfsmgr::group,
+      mode    => $zfsmgr::check_mk_state_check_mode,
+      content => "#! /bin/bash\nexec ${zfsmgr::binary_path} state --check\n",
+    }
+  }
 }

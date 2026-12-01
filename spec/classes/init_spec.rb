@@ -108,6 +108,8 @@ describe 'zfsmgr' do
             weekday: '*',
           )
         end
+
+        it { is_expected.not_to contain_file('/usr/lib/check_mk_agent/local/zfsmgr_state_check') }
       end
 
       context 'with config hash rendered to TOML' do
@@ -319,6 +321,49 @@ describe 'zfsmgr' do
         it do
           is_expected.to contain_file('/etc/zfsmgr/50-puppet.toml').with(
             validate_cmd: '/usr/bin/zfsmgr config validate --quiet %',
+          )
+        end
+      end
+
+      context 'with manage_check_mk_state_check => true' do
+        let(:params) do
+          {
+            manage_check_mk_state_check: true,
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file('/usr/lib/check_mk_agent/local/zfsmgr_state_check').with(
+            ensure: 'file',
+            owner: 'root',
+            group: 'root',
+            mode: '0755',
+            content: "#! /bin/bash\nexec /usr/local/bin/zfsmgr state --check\n",
+          )
+        end
+      end
+
+      context 'with manage_check_mk_state_check => true and custom binary_path, path, and mode' do
+        let(:params) do
+          {
+            manage_check_mk_state_check: true,
+            binary_path: '/usr/bin/zfsmgr',
+            check_mk_state_check_path: '/usr/lib/check_mk_agent/local/300/zfsmgr_state_check',
+            check_mk_state_check_mode: '0750',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file('/usr/lib/check_mk_agent/local/300/zfsmgr_state_check').with(
+            ensure: 'file',
+            owner: 'root',
+            group: 'root',
+            mode: '0750',
+            content: "#! /bin/bash\nexec /usr/bin/zfsmgr state --check\n",
           )
         end
       end
