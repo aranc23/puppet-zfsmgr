@@ -99,7 +99,7 @@ describe 'zfsmgr' do
         it do
           is_expected.to contain_cron('zfsmgr-send-all').with(
             ensure: 'present',
-            command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 1440',
+            command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
             user: 'root',
             minute: 57,
             hour: '*/4',
