@@ -50,6 +50,8 @@
 #   Overrides for the zfsmgr-snapshot-create cron job.
 # @param send_all_cron
 #   Overrides for the zfsmgr-send-all cron job.
+# @param recv_all_cron
+#   Overrides for the zfsmgr-recv-all cron job.
 # @param manage_check_mk_state_check
 #   Whether to create the Checkmk local check script for zfsmgr state monitoring.
 # @param check_mk_state_check_path
@@ -97,6 +99,7 @@ class zfsmgr (
   Zfsmgr::CronJob $snapshot_destroy_cron          = {},
   Zfsmgr::CronJob $snapshot_create_cron           = {},
   Zfsmgr::CronJob $send_all_cron                  = {},
+  Zfsmgr::CronJob $recv_all_cron                  = {},
   Boolean $manage_check_mk_state_check            = false,
   Stdlib::Absolutepath $check_mk_state_check_path = '/usr/lib/check_mk_agent/local/zfsmgr_state_check',
   Stdlib::Filemode $check_mk_state_check_mode     = '0755',
