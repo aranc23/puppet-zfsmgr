@@ -109,6 +109,19 @@ describe 'zfsmgr' do
           )
         end
 
+        it do
+          is_expected.to contain_cron('zfsmgr-recv-all').with(
+            ensure: 'present',
+            command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr recv all --loglevel info --lock --lock-wait 14400',
+            user: 'root',
+            minute: 27,
+            hour: '*/4',
+            monthday: '*',
+            month: '*',
+            weekday: '*',
+          )
+        end
+
         it { is_expected.not_to contain_file('/usr/lib/check_mk_agent/local/zfsmgr_state_check') }
       end
 
@@ -259,6 +272,9 @@ describe 'zfsmgr' do
             send_all_cron: {
               'ensure' => 'absent',
             },
+            recv_all_cron: {
+              'ensure' => 'absent',
+            },
             cron_path: '',
           }
         end
@@ -282,6 +298,7 @@ describe 'zfsmgr' do
         end
 
         it { is_expected.to contain_cron('zfsmgr-send-all').with(ensure: 'absent') }
+        it { is_expected.to contain_cron('zfsmgr-recv-all').with(ensure: 'absent') }
       end
 
       context 'with manage_cron => false' do
@@ -295,6 +312,7 @@ describe 'zfsmgr' do
         it { is_expected.not_to contain_cron('zfsmgr-snapshot-destroy') }
         it { is_expected.not_to contain_cron('zfsmgr-snapshot-create') }
         it { is_expected.not_to contain_cron('zfsmgr-send-all') }
+        it { is_expected.not_to contain_cron('zfsmgr-recv-all') }
       end
 
       context 'with validate_config => false' do

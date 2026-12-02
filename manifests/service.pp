@@ -63,6 +63,25 @@ class zfsmgr::service {
         },
         'overrides'  => $zfsmgr::send_all_cron,
       },
+      'zfsmgr-recv-all' => {
+        'subcommand' => 'recv all',
+        'defaults'   => {
+          'ensure'     => 'present',
+          'user'       => 'root',
+          'minute'     => 27,
+          'hour'       => '*/4',
+          'monthday'   => '*',
+          'month'      => '*',
+          'weekday'    => '*',
+          'loglevel'   => 'info',
+          'lock'       => true,
+          'lock_file'  => undef,
+          'lock_wait'  => 14400,
+          'extra_args' => undef,
+          'command'    => undef,
+        },
+        'overrides'  => $zfsmgr::recv_all_cron,
+      },
     }
 
     $cron_jobs.each |$job_name, $spec| {

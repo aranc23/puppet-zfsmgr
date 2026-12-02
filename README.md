@@ -25,7 +25,7 @@ Puppet module to install the `zfs_mgmt` RubyGem, manage `/etc/zfsmgr/*.toml` con
 * **`zfsmgr::install`**: Installs the `zfs_mgmt` gem.
 * **`zfsmgr::configure`**: Manages `/etc/zfsmgr` (with optional directory purging), `/var/lib/zfs_mgmt` (for `send_state.pstore`), `/etc/zfsmgr/50-puppet.toml` rendered from `$zfsmgr::config`, and `/etc/zfsmgr/99-local.toml` created with `replace => false` so local edits are preserved.
 * **`zfsmgr::config`**: Defined type for adding `*.toml` configuration snippets under `/etc/zfsmgr` from roles/profiles.
-* **`zfsmgr::service`**: Manages cron jobs for `zfsmgr snapshot destroy`, `zfsmgr snapshot create`, and `zfsmgr send all`.
+* **`zfsmgr::service`**: Manages cron jobs for `zfsmgr snapshot destroy`, `zfsmgr snapshot create`, `zfsmgr send all`, and `zfsmgr recv all`.
 
 ## Setup
 
@@ -49,11 +49,12 @@ include zfsmgr
 include zfsmgr
 ```
 
-This installs `zfs_mgmt` via the `gem` provider, creates `/etc/zfsmgr/50-puppet.toml` and `/etc/zfsmgr/99-local.toml`, creates `/var/lib/zfs_mgmt`, and configures the three default cron jobs:
+This installs `zfs_mgmt` via the `gem` provider, creates `/etc/zfsmgr/50-puppet.toml` and `/etc/zfsmgr/99-local.toml`, creates `/var/lib/zfs_mgmt`, and configures the four default cron jobs:
 
 * `zfsmgr-snapshot-destroy` (`45 */12 * * *`)
 * `zfsmgr-snapshot-create` (`1 */4 * * *`)
 * `zfsmgr-send-all` (`57 */4 * * *`)
+* `zfsmgr-recv-all` (`27 */4 * * *`)
 
 ### Configuring datasets via `$config`
 
@@ -167,6 +168,7 @@ exec /usr/local/bin/zfsmgr state --check
   * `snapshot_destroy_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `snapshot_create_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `send_all_cron` (`Zfsmgr::CronJob`, default: `{}`)
+  * `recv_all_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `manage_check_mk_state_check` (`Boolean`, default: `false`)
   * `check_mk_state_check_path` (`Stdlib::Absolutepath`, default: `'/usr/lib/check_mk_agent/local/zfsmgr_state_check'`)
   * `check_mk_state_check_mode` (`Stdlib::Filemode`, default: `'0755'`)
