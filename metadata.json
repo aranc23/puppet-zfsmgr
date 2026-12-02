@@ -1,6 +1,6 @@
 {
   "name": "aranc23-zfsmgr",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "author": "Aran Cox",
   "license": "Apache-2.0",
   "summary": "install zfs_mgmt gem and configure zfsmgr",
