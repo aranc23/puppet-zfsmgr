@@ -44,6 +44,12 @@
 #   Path to the zfsmgr executable invoked by cron jobs.
 # @param cron_path
 #   PATH value prefixed to cron commands (empty string or undef omits PATH=).
+# @param source_keychain
+#   Whether zfsmgr-send-all and zfsmgr-recv-all cron jobs source the keychain
+#   environment file before running zfsmgr (overridable per job via the *_cron hashes).
+# @param keychain_file
+#   Path to the keychain shell environment file sourced when source_keychain is true.
+#   Uses $(uname -n) because $HOSTNAME is unset in cron's /bin/sh.
 # @param snapshot_destroy_cron
 #   Overrides for the zfsmgr-snapshot-destroy cron job.
 # @param snapshot_create_cron
@@ -96,6 +102,8 @@ class zfsmgr (
   Boolean $manage_cron                            = true,
   Stdlib::Absolutepath $binary_path               = '/usr/local/bin/zfsmgr',
   Variant[Undef, String] $cron_path               = "/sbin:\$PATH",
+  Boolean $source_keychain                        = false,
+  String[1] $keychain_file                        = '~/.keychain/$(uname -n)-sh',
   Zfsmgr::CronJob $snapshot_destroy_cron          = {},
   Zfsmgr::CronJob $snapshot_create_cron           = {},
   Zfsmgr::CronJob $send_all_cron                  = {},
