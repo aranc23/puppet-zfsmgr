@@ -11,7 +11,7 @@ class zfsmgr::service {
         'defaults'   => {
           'ensure'     => 'present',
           'user'       => 'root',
-          'minute'     => 45,
+          'minute'     => (fqdn_rand(15) + 15),
           'hour'       => '*/12',
           'monthday'   => '*',
           'month'      => '*',
@@ -30,7 +30,7 @@ class zfsmgr::service {
         'defaults'   => {
           'ensure'     => 'present',
           'user'       => 'root',
-          'minute'     => 1,
+          'minute'     => fqdn_rand(15),
           'hour'       => '*/4',
           'monthday'   => '*',
           'month'      => '*',
@@ -49,7 +49,7 @@ class zfsmgr::service {
         'defaults'   => {
           'ensure'     => 'present',
           'user'       => 'root',
-          'minute'     => 57,
+          'minute'     => (fqdn_rand(15) + 30),
           'hour'       => '*/4',
           'monthday'   => '*',
           'month'      => '*',
@@ -68,7 +68,7 @@ class zfsmgr::service {
         'defaults'   => {
           'ensure'     => 'present',
           'user'       => 'root',
-          'minute'     => 27,
+          'minute'     => (fqdn_rand(15) + 45),
           'hour'       => '*/4',
           'monthday'   => '*',
           'month'      => '*',
