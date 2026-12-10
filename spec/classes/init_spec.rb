@@ -75,12 +75,12 @@ describe 'zfsmgr' do
             ensure: 'present',
             command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr snapshot destroy --loglevel warn --lock --lock-wait 43200',
             user: 'root',
-            minute: 45,
             hour: '*/12',
             monthday: '*',
             month: '*',
             weekday: '*',
           )
+          expect(catalogue.resource('cron', 'zfsmgr-snapshot-destroy')[:minute]).to be_between(15, 29).inclusive
         end
 
         it do
@@ -88,12 +88,12 @@ describe 'zfsmgr' do
             ensure: 'present',
             command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr snapshot create --loglevel warn --lock --lock-wait 14400',
             user: 'root',
-            minute: 1,
             hour: '*/4',
             monthday: '*',
             month: '*',
             weekday: '*',
           )
+          expect(catalogue.resource('cron', 'zfsmgr-snapshot-create')[:minute]).to be_between(0, 14).inclusive
         end
 
         it do
@@ -101,12 +101,12 @@ describe 'zfsmgr' do
             ensure: 'present',
             command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
             user: 'root',
-            minute: 57,
             hour: '*/4',
             monthday: '*',
             month: '*',
             weekday: '*',
           )
+          expect(catalogue.resource('cron', 'zfsmgr-send-all')[:minute]).to be_between(30, 44).inclusive
         end
 
         it do
@@ -114,12 +114,12 @@ describe 'zfsmgr' do
             ensure: 'present',
             command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr recv all --loglevel info --lock --lock-wait 14400',
             user: 'root',
-            minute: 27,
             hour: '*/4',
             monthday: '*',
             month: '*',
             weekday: '*',
           )
+          expect(catalogue.resource('cron', 'zfsmgr-recv-all')[:minute]).to be_between(45, 59).inclusive
         end
 
         it { is_expected.not_to contain_file('/usr/lib/check_mk_agent/local/zfsmgr_state_check') }
@@ -285,9 +285,9 @@ describe 'zfsmgr' do
           is_expected.to contain_cron('zfsmgr-snapshot-create').with(
             ensure: 'present',
             hour: '*/2',
-            minute: 1,
             command: '/usr/local/bin/zfsmgr snapshot create --loglevel warn --lock --lock-file /run/zfsmgr-create.lock --lock-wait 14400 --filter ^tank/',
           )
+          expect(catalogue.resource('cron', 'zfsmgr-snapshot-create')[:minute]).to be_between(0, 14).inclusive
         end
 
         it do
@@ -382,6 +382,151 @@ describe 'zfsmgr' do
             group: 'root',
             mode: '0750',
             content: "#! /bin/bash\nexec /usr/bin/zfsmgr state --check\n",
+          )
+        end
+      end
+
+      context 'with source_keychain => true' do
+        let(:params) do
+          {
+            source_keychain: true,
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_cron('zfsmgr-send-all').with(
+            command: '[ -r ~/.keychain/$(uname -n)-sh ] && . ~/.keychain/$(uname -n)-sh; PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
+          )
+        end
+
+        it do
+          is_expected.to contain_cron('zfsmgr-recv-all').with(
+            command: '[ -r ~/.keychain/$(uname -n)-sh ] && . ~/.keychain/$(uname -n)-sh; PATH=/sbin:$PATH /usr/local/bin/zfsmgr recv all --loglevel info --lock --lock-wait 14400',
+          )
+        end
+
+        it do
+          is_expected.to contain_cron('zfsmgr-snapshot-destroy').with(
+            command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr snapshot destroy --loglevel warn --lock --lock-wait 43200',
+          )
+        end
+
+        it do
+          is_expected.to contain_cron('zfsmgr-snapshot-create').with(
+            command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr snapshot create --loglevel warn --lock --lock-wait 14400',
+          )
+        end
+      end
+
+      context 'with source_keychain => true and custom keychain_file' do
+        let(:params) do
+          {
+            source_keychain: true,
+            keychain_file: '/root/.keychain/custom-sh',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_cron('zfsmgr-send-all').with(
+            command: '[ -r /root/.keychain/custom-sh ] && . /root/.keychain/custom-sh; PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
+          )
+        end
+
+        it do
+          is_expected.to contain_cron('zfsmgr-recv-all').with(
+            command: '[ -r /root/.keychain/custom-sh ] && . /root/.keychain/custom-sh; PATH=/sbin:$PATH /usr/local/bin/zfsmgr recv all --loglevel info --lock --lock-wait 14400',
+          )
+        end
+      end
+
+      context 'with source_keychain => true and cron_path => ""' do
+        let(:params) do
+          {
+            source_keychain: true,
+            cron_path: '',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_cron('zfsmgr-send-all').with(
+            command: '[ -r ~/.keychain/$(uname -n)-sh ] && . ~/.keychain/$(uname -n)-sh; /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
+          )
+        end
+      end
+
+      context 'with per-job source_keychain overrides' do
+        context 'when disabled for recv_all_cron' do
+          let(:params) do
+            {
+              source_keychain: true,
+              recv_all_cron: {
+                'source_keychain' => false,
+              },
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          it do
+            is_expected.to contain_cron('zfsmgr-send-all').with(
+              command: '[ -r ~/.keychain/$(uname -n)-sh ] && . ~/.keychain/$(uname -n)-sh; PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
+            )
+          end
+
+          it do
+            is_expected.to contain_cron('zfsmgr-recv-all').with(
+              command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr recv all --loglevel info --lock --lock-wait 14400',
+            )
+          end
+        end
+
+        context 'when enabled only for send_all_cron with custom keychain_file' do
+          let(:params) do
+            {
+              send_all_cron: {
+                'source_keychain' => true,
+                'keychain_file' => '~/.keychain/backup-sh',
+              },
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          it do
+            is_expected.to contain_cron('zfsmgr-send-all').with(
+              command: '[ -r ~/.keychain/backup-sh ] && . ~/.keychain/backup-sh; PATH=/sbin:$PATH /usr/local/bin/zfsmgr send all --loglevel info --lock --lock-wait 14400',
+            )
+          end
+
+          it do
+            is_expected.to contain_cron('zfsmgr-recv-all').with(
+              command: 'PATH=/sbin:$PATH /usr/local/bin/zfsmgr recv all --loglevel info --lock --lock-wait 14400',
+            )
+          end
+        end
+      end
+
+      context 'with source_keychain => true and explicit cron command' do
+        let(:params) do
+          {
+            source_keychain: true,
+            send_all_cron: {
+              'command' => '/usr/local/bin/custom-send',
+            },
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_cron('zfsmgr-send-all').with(
+            command: '/usr/local/bin/custom-send',
           )
         end
       end

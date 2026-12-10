@@ -14,6 +14,7 @@ Puppet module to install the `zfs_mgmt` RubyGem, manage `/etc/zfsmgr/*.toml` con
     * [Purging `/etc/zfsmgr` while keeping `99-local.toml`](#purging-etczfsmgr-while-keeping-99-localtoml)
     * [Adding role/profile config snippets with `zfsmgr::config`](#adding-roleprofile-config-snippets-with-zfsmgrconfig)
     * [Customizing cron schedules](#customizing-cron-schedules)
+    * [Sourcing keychain for send/recv cron jobs](#sourcing-keychain-for-sendrecv-cron-jobs)
     * [Enabling the Checkmk local state check](#enabling-the-checkmk-local-state-check)
 1. [Reference](#reference)
 1. [Development](#development)
@@ -124,6 +125,36 @@ class { 'zfsmgr':
 }
 ```
 
+### Sourcing keychain for send/recv cron jobs
+
+If your SSH keys are managed by `keychain`, set `source_keychain => true` so `zfsmgr-send-all` and `zfsmgr-recv-all` source the keychain environment file before invoking `zfsmgr`:
+
+```puppet
+class { 'zfsmgr':
+  source_keychain => true,
+}
+```
+
+By default this prefixes the command with:
+
+```sh
+[ -r ~/.keychain/$(uname -n)-sh ] && . ~/.keychain/$(uname -n)-sh;
+```
+
+POSIX `.` and `$(uname -n)` are used instead of bash's `source` and `$HOSTNAME` because cron executes commands under `/bin/sh`, and `[ -r ... ]` ensures the job still runs if the keychain file is not yet present.
+
+You can customize the path globally with `keychain_file`, or override `source_keychain` and `keychain_file` per cron job:
+
+```puppet
+class { 'zfsmgr':
+  source_keychain => true,
+  keychain_file   => '/root/.keychain/backup-sh',
+  recv_all_cron   => {
+    'source_keychain' => false,
+  },
+}
+```
+
 ### Enabling the Checkmk local state check
 
 ```puppet
@@ -165,6 +196,8 @@ exec /usr/local/bin/zfsmgr state --check
   * `manage_cron` (`Boolean`, default: `true`)
   * `binary_path` (`Stdlib::Absolutepath`, default: `'/usr/local/bin/zfsmgr'`)
   * `cron_path` (`Variant[Undef, String]`, default: `'/sbin:$PATH'`)
+  * `source_keychain` (`Boolean`, default: `false`)
+  * `keychain_file` (`String[1]`, default: `'~/.keychain/$(uname -n)-sh'`)
   * `snapshot_destroy_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `snapshot_create_cron` (`Zfsmgr::CronJob`, default: `{}`)
   * `send_all_cron` (`Zfsmgr::CronJob`, default: `{}`)
